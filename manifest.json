@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Local Private Message Summarizer",
+  "name": "SimpleBriefer",
   "version": "1.0.0",
   "description": "Summarize WhatsApp Web conversations locally using on-device AI. Your messages never leave your browser.",
 
