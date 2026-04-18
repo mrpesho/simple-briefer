@@ -33,6 +33,16 @@
         <input type="number" id="lastN" value="50" min="5" max="500" step="5" />
       </div>
 
+      <div class="field">
+        <label for="output-lang">Summary language:</label>
+        <select id="output-lang">
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="ja">Japanese</option>
+          <option value="auto">Auto</option>
+        </select>
+      </div>
+
       <button id="summarize-btn" class="primary-btn">Summarize</button>
     </section>
 
@@ -40,7 +50,7 @@
     <section id="output-section" class="hidden">
       <div class="output-header">
         <span id="output-meta"></span>
-        <button id="copy-btn" class="icon-btn" title="Copy summary">Copy</button>
+        <button id="copy-btn" class="icon-btn" title="Copy as Markdown">Copy as Markdown</button>
       </div>
       <div id="summary-text" class="summary-box"></div>
     </section>

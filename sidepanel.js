@@ -15,6 +15,7 @@ const summarizeBtn  = document.getElementById("summarize-btn");
 const outputSection = document.getElementById("output-section");
 const outputMetaEl  = document.getElementById("output-meta");
 const summaryTextEl = document.getElementById("summary-text");
+const outputLangEl  = document.getElementById("output-lang");
 const copyBtn       = document.getElementById("copy-btn");
 const loadingEl     = document.getElementById("loading");
 const errorMsgEl    = document.getElementById("error-msg");
@@ -57,8 +58,9 @@ async function checkAiAvailability() {
 
 // Returns the best available AI API object, or null if none is found.
 function getAiApi() {
-  if (typeof self.Summarizer !== "undefined") return self.Summarizer;
-  if (self.ai?.summarizer)                    return self.ai.summarizer;
+  if (typeof self.LanguageModel !== "undefined") return self.LanguageModel;
+  if (typeof self.Summarizer !== "undefined")    return self.Summarizer;
+  if (self.ai?.summarizer)                       return self.ai.summarizer;
   return null;
 }
 
@@ -153,40 +155,49 @@ function formatMessagesForAI(messages) {
     .join("\n");
 }
 
+const LANGUAGE_NAMES = {
+  en: "English",
+  es: "Spanish",
+  ja: "Japanese",
+  auto: null,
+};
+
 async function summarizeWithAI(text) {
   // Gemini Nano has a limited context window — truncate to most recent content.
-  const maxChars = 12000;
+  const maxChars = 9000; // Gemini Nano inputQuota is 9216 chars
   const truncated = text.length > maxChars
     ? "[Earlier messages omitted]\n...\n" + text.slice(-maxChars)
     : text;
 
-  const api = getAiApi();
+  const lang = outputLangEl.value;
+  const langName = LANGUAGE_NAMES[lang];
+  const langInstruction = langName
+    ? `Write the summary in ${langName}.`
+    : "Write the summary in the same language as the conversation.";
 
-  if (!api) {
-    throw new Error("On-device AI is not available. Please check the setup guide.");
+  // Prefer LanguageModel — gives full prompt control including output language.
+  if (typeof self.LanguageModel !== "undefined") {
+    const session = await self.LanguageModel.create({
+      systemPrompt: `You are a helpful assistant that summarizes private chat conversations concisely and neutrally. ${langInstruction}`,
+    });
+    const result = await session.prompt(
+      `Summarize the following conversation. Focus on main topics, key decisions or action items, and overall tone. Keep it concise.\n\nMessages:\n${truncated}`
+    );
+    session.destroy();
+    return result;
   }
 
-  // self.Summarizer API (Chrome 147+)
+  // Fallback: self.Summarizer (less language control)
   if (typeof self.Summarizer !== "undefined") {
-    const summarizer = await self.Summarizer.create({
-      format: "plain-text",
-      length: "medium",
-      outputLanguage: "en",
-    });
+    const summarizerOptions = { type: "key-points", format: "plain-text", length: "medium" };
+    if (lang !== "auto") summarizerOptions.outputLanguage = lang;
+    const summarizer = await self.Summarizer.create(summarizerOptions);
     const result = await summarizer.summarize(truncated);
     summarizer.destroy();
     return result;
   }
 
-  // Fallback: self.ai.summarizer (older Chrome builds)
-  const summarizer = await self.ai.summarizer.create({
-    type: "tl;dr",
-    format: "plain-text",
-    length: "medium",
-  });
-  const result = await summarizer.summarize(truncated);
-  summarizer.destroy();
-  return result;
+  throw new Error("On-device AI is not available. Please check the setup guide.");
 }
 
 // ── Output helpers ────────────────────────────────────────────────────────────
@@ -198,7 +209,8 @@ function getScopeLabel(scope, count) {
 
 function showSummary(text, meta) {
   outputMetaEl.textContent = meta;
-  summaryTextEl.textContent = text;
+  summaryTextEl.innerHTML = renderMarkdown(text);
+  summaryTextEl.dataset.markdown = text; // store raw markdown for copy
   outputSection.classList.remove("hidden");
 }
 
@@ -219,13 +231,35 @@ function setLoading(on) {
   summarizeBtn.disabled = on;
 }
 
+// ── Markdown renderer ─────────────────────────────────────────────────────────
+// Handles the basic markdown Gemini Nano produces: headers, bold, italic, bullets.
+function renderMarkdown(md) {
+  const escaped = md
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const html = escaped
+    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+    .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/^[-*] (.+)$/gm, "<li>$1</li>")
+    .replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>")
+    .replace(/\n{2,}/g, "</p><p>")
+    .replace(/\n/g, "<br>");
+
+  return "<p>" + html + "</p>";
+}
+
 // ── Copy button ───────────────────────────────────────────────────────────────
 copyBtn.addEventListener("click", async () => {
-  const text = summaryTextEl.textContent;
-  if (!text) return;
-  await navigator.clipboard.writeText(text);
+  const markdown = summaryTextEl.dataset.markdown;
+  if (!markdown) return;
+  await navigator.clipboard.writeText(markdown);
   copyBtn.textContent = "Copied!";
-  setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+  setTimeout(() => { copyBtn.textContent = "Copy as Markdown"; }, 1500);
 });
 
 // ── Init ──────────────────────────────────────────────────────────────────────

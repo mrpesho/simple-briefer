@@ -168,10 +168,17 @@ select:focus, input[type="number"]:focus {
   padding: 14px;
   font-size: 14px;
   line-height: 1.7;
-  white-space: pre-wrap;
   word-break: break-word;
   color: var(--text);
 }
+
+.summary-box p { margin: 0 0 8px; }
+.summary-box p:last-child { margin-bottom: 0; }
+.summary-box h1, .summary-box h2, .summary-box h3 { font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
+.summary-box ul { margin: 4px 0 8px; padding-left: 18px; }
+.summary-box li { margin-bottom: 2px; }
+.summary-box strong { font-weight: 600; }
+.summary-box em { font-style: italic; }
 
 /* Loading */
 #loading {
