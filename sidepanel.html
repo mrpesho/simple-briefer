@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message Summarizer</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <h1>Message Summarizer</h1>
+      <p class="subtitle">Powered by on-device AI — your messages stay private.</p>
+    </header>
+
+    <!-- AI availability notice -->
+    <div id="ai-status" class="notice hidden"></div>
+
+    <!-- Controls -->
+    <section class="controls" id="controls">
+      <div class="field">
+        <label for="scope">Summarize:</label>
+        <select id="scope">
+          <option value="lastN">Last N messages</option>
+          <option value="unread">Unread messages</option>
+          <option value="today">Today's messages</option>
+        </select>
+      </div>
+
+      <div class="field" id="lastN-field">
+        <label for="lastN">Number of messages:</label>
+        <input type="number" id="lastN" value="50" min="5" max="500" step="5" />
+      </div>
+
+      <button id="summarize-btn" class="primary-btn">Summarize</button>
+    </section>
+
+    <!-- Output -->
+    <section id="output-section" class="hidden">
+      <div class="output-header">
+        <span id="output-meta"></span>
+        <button id="copy-btn" class="icon-btn" title="Copy summary">Copy</button>
+      </div>
+      <div id="summary-text" class="summary-box"></div>
+    </section>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden">
+      <div class="spinner"></div>
+      <p>Summarizing locally…</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error-msg" class="error hidden"></div>
+
+    <!-- Setup guide (shown when Gemini Nano is not available) -->
+    <section id="setup-guide" class="hidden">
+      <h2>Setup required</h2>
+      <p>This extension uses Chrome's built-in Gemini Nano AI, which needs to be enabled first.</p>
+      <ol>
+        <li>Open <code>chrome://flags/#optimization-guide-on-device-model</code> and set it to <strong>Enabled BypassPerfRequirement</strong>.</li>
+        <li>Open <code>chrome://flags/#prompt-api-for-gemini-nano</code> and set it to <strong>Enabled</strong>.</li>
+        <li>Restart Chrome.</li>
+        <li>Wait a few minutes for the AI model to download (~1.7 GB).</li>
+        <li>Reload this extension.</li>
+      </ol>
+      <p class="note">You only need to do this once. The model runs entirely on your device.</p>
+    </section>
+
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
