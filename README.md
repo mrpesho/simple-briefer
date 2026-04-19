@@ -20,17 +20,18 @@ Gemini Nano is built into Chrome but needs to be turned on manually:
 
 1. Open `chrome://flags/#optimization-guide-on-device-model` and set it to **Enabled BypassPerfRequirement**
 2. Open `chrome://flags/#prompt-api-for-gemini-nano` and set it to **Enabled**
-3. Restart Chrome
-4. Open DevTools on any page (`F12`), go to the **Console** tab, and trigger the model download:
+3. If available, open `chrome://flags/#summarizer-api-for-gemini-nano` and set it to **Enabled Multilingual**
+4. Restart Chrome
+5. Open DevTools on any page (`F12`), go to the **Console** tab, and trigger the model download:
    ```js
    await self.Summarizer.create()
    ```
-5. Wait a few minutes for the model to download (~1.7 GB). To check the status:
+6. Wait a few minutes for the model to download (~1.7 GB). To check the status:
    ```js
    await self.LanguageModel.availability()  // or self.Summarizer.availability()
    // returns: 'downloadable' → 'downloading' → 'available'
    ```
-6. Once the status is `'available'`, reload the extension at `chrome://extensions` and refresh the WhatsApp Web tab.
+7. Once the status is `'available'`, reload the extension at `chrome://extensions` and refresh the WhatsApp Web tab.
 
 > If the model doesn't become available, go to `chrome://components`, find **Optimization Guide On Device Model**, and click **Check for update**. If it still doesn't work, fully quit and restart Chrome.
 
